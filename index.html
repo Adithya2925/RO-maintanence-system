@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RO Customer Management</title>
+    <title>AQUATRONICS - RO Management</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,123 +12,261 @@
 </head>
 <body>
     <header class="app-header">
-        <h1>RO Customer Management</h1>
+        <div class="header-content">
+            <h1 class="logo">AQUATRONICS</h1>
+            <nav class="main-nav">
+                <button class="nav-btn active" data-page="home">Home</button>
+                <button class="nav-btn" data-page="add">Add Customer</button>
+                <button class="nav-btn" data-page="view">View Customers</button>
+                <button class="nav-btn" data-page="history">Customer History</button>
+            </nav>
+        </div>
     </header>
 
     <main class="app-main">
-        <section class="panel panel-form">
-            <h2 id="form-title">Add Customer</h2>
-            <form id="customer-form" autocomplete="off">
-                <input type="hidden" id="customer-id">
-
-                <div class="form-row">
-                    <label for="name">Customer Name<span class="req">*</span></label>
-                    <input type="text" id="name" required>
-                </div>
-
-                <div class="form-row">
-                    <label for="address">Address</label>
-                    <textarea id="address" rows="2"></textarea>
-                </div>
-
-                <div class="form-row">
-                    <label for="place">Place<span class="req">*</span></label>
-                    <input type="text" id="place" required>
-                </div>
-
-                <div class="form-row">
-                    <label for="modelInstalled">Model Installed</label>
-                    <input type="text" id="modelInstalled">
-                </div>
-
-                <div class="form-row">
-                    <label for="serviceDescription">Service Description</label>
-                    <textarea id="serviceDescription" rows="2"></textarea>
-                </div>
-
-                <div class="grid-2">
-                    <div class="form-row">
-                        <label for="serviceDueDate">Next Service Due<span class="req">*</span></label>
-                        <input type="date" id="serviceDueDate" required>
+        <!-- Home Page -->
+        <section id="page-home" class="page active">
+            <div class="home-hero">
+                <h2 class="hero-title">Welcome to AQUATRONICS</h2>
+                <p class="hero-subtitle">Premium RO Water Purification Systems</p>
+            </div>
+            
+            <div class="contact-info-section">
+                <div class="contact-card">
+                    <div class="contact-header">
+                        <div class="contact-icon">👤</div>
+                        <h3>Business Owner</h3>
                     </div>
-                    <div class="form-row">
-                        <label for="lastServiceDate">Last Service Date</label>
-                        <input type="date" id="lastServiceDate">
+                    <div class="contact-details">
+                        <div class="contact-item">
+                            <span class="contact-label">Name:</span>
+                            <span class="contact-value">A. Ganesh</span>
+                        </div>
+                        <div class="contact-item">
+                            <span class="contact-label">Phone:</span>
+                            <div class="contact-phones">
+                                <a href="tel:9524913222" class="contact-link">9524913222</a>
+                                <a href="tel:9842760655" class="contact-link">9842760655</a>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <span class="contact-label">Email:</span>
+                            <a href="mailto:ganesh.gkss@gmail.com" class="contact-link">ganesh.gkss@gmail.com</a>
+                        </div>
                     </div>
                 </div>
+            </div>
 
-                <div class="form-actions">
-                    <button type="submit" id="save-btn" class="btn primary">Save</button>
-                    <button type="button" id="reset-btn" class="btn">Reset</button>
-                    <button type="button" id="cancel-edit-btn" class="btn danger hidden">Cancel Edit</button>
+            <div class="home-features">
+                <div class="feature-card">
+                    <div class="feature-icon">💧</div>
+                    <h3>Pure Water</h3>
+                    <p>Advanced filtration technology for crystal clear water</p>
                 </div>
-            </form>
+                <div class="feature-card">
+                    <div class="feature-icon">🔧</div>
+                    <h3>Expert Service</h3>
+                    <p>Professional installation and maintenance support</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <h3>Quality Assured</h3>
+                    <p>ISO certified products with warranty coverage</p>
+                </div>
+            </div>
         </section>
 
-        <section class="panel panel-list">
-            <div class="list-header">
-                <h2>Customers</h2>
-                <div class="filters">
-                    <div class="filter">
-                        <label for="filter-place">Place</label>
-                        <select id="filter-place">
-                            <option value="">All</option>
-                        </select>
+        <!-- Add Customer Page -->
+        <section id="page-add" class="page">
+            <div class="panel panel-form">
+                <h2 id="form-title">Add Customer</h2>
+                <form id="customer-form" autocomplete="off">
+                    <input type="hidden" id="customer-id">
+
+                    <div class="form-row">
+                        <label for="name">Customer Name<span class="req">*</span></label>
+                        <input type="text" id="name" required>
                     </div>
-                    <div class="filter">
-                        <label for="filter-due">Due</label>
-                        <select id="filter-due">
-                            <option value="all">All</option>
-                            <option value="today">Today</option>
-                            <option value="7">Next 7 days</option>
-                            <option value="30">Next 30 days</option>
-                            <option value="overdue">Overdue</option>
-                            <option value="custom">Custom range</option>
-                        </select>
+
+                    <div class="form-row">
+                        <label for="phoneNumber">Phone Number</label>
+                        <input type="tel" id="phoneNumber">
                     </div>
-                    <div class="filter custom-range hidden" id="custom-range">
-                        <label for="filter-from">From</label>
-                        <input type="date" id="filter-from">
-                        <label for="filter-to">To</label>
-                        <input type="date" id="filter-to">
+
+                    <div class="form-row">
+                        <label for="address">Address</label>
+                        <textarea id="address" rows="2"></textarea>
                     </div>
-                    <div class="filter grow">
-                        <label for="filter-name">Search name</label>
-                        <input type="text" id="filter-name" placeholder="Type to search...">
+
+                    <div class="form-row">
+                        <label for="place">Place<span class="req">*</span></label>
+                        <input type="text" id="place" required>
                     </div>
-                    <div class="filter">
-                        <label>&nbsp;</label>
-                        <button id="download-csv" class="btn">Download CSV</button>
+
+                    <div class="form-row">
+                        <label for="machineCode">Machine Code</label>
+                        <input type="text" id="machineCode">
                     </div>
-                    <div class="filter">
-                        <label>&nbsp;</label>
-                        <button id="download-pdf" class="btn">Download PDF</button>
+
+                    <div class="form-row">
+                        <label for="modelInstalled">Model Installed</label>
+                        <input type="text" id="modelInstalled">
+                    </div>
+
+                    <div class="form-row">
+                        <label for="installationDate">Date of Installation</label>
+                        <input type="date" id="installationDate">
+                    </div>
+
+                    <div class="form-row">
+                        <label for="serviceDescription">Service Description</label>
+                        <textarea id="serviceDescription" rows="2"></textarea>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-row">
+                            <label for="visitType">Visit Type</label>
+                            <select id="visitType">
+                                <option value="">Select Type</option>
+                                <option value="I">I - Installation</option>
+                                <option value="C">C - Complaint</option>
+                                <option value="MS">MS - Mandatory Service</option>
+                                <option value="CS">CS - Contract Service</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label for="amountCharged">Amount Charged (₹)</label>
+                            <input type="number" id="amountCharged" step="0.01" min="0" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="partsReplaced">Parts Replaced</label>
+                        <textarea id="partsReplaced" rows="2" placeholder="List parts replaced, separated by commas"></textarea>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-row">
+                            <label for="tdsInput">TDS Input (PPM)</label>
+                            <input type="number" id="tdsInput" step="0.01" min="0" placeholder="0.00">
+                        </div>
+                        <div class="form-row">
+                            <label for="tdsOutput">TDS Output (PPM)</label>
+                            <input type="number" id="tdsOutput" step="0.01" min="0" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-row">
+                            <label for="lastServiceDate">Last Service Date<span class="req">*</span></label>
+                            <input type="date" id="lastServiceDate" required>
+                        </div>
+                        <div class="form-row">
+                            <label for="serviceDueDate">Next Service Due</label>
+                            <input type="date" id="serviceDueDate" readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <label for="warrantyPeriod">Warranty Period</label>
+                        <input type="text" id="warrantyPeriod" readonly>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="save-btn" class="btn primary">Save</button>
+                        <button type="button" id="reset-btn" class="btn">Reset</button>
+                        <button type="button" id="cancel-edit-btn" class="btn danger hidden">Cancel Edit</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- View Customers Page -->
+        <section id="page-view" class="page">
+            <div class="panel panel-list">
+                <div class="list-header">
+                    <h2>Customers</h2>
+                    <div class="filters">
+                        <div class="filter">
+                            <label for="filter-place">Place</label>
+                            <select id="filter-place">
+                                <option value="">All</option>
+                            </select>
+                        </div>
+                        <div class="filter">
+                            <label for="filter-due">Due</label>
+                            <select id="filter-due">
+                                <option value="all">All</option>
+                                <option value="today">Today</option>
+                                <option value="7">Next 7 days</option>
+                                <option value="30">Next 30 days</option>
+                                <option value="overdue">Overdue</option>
+                                <option value="custom">Custom range</option>
+                            </select>
+                        </div>
+                        <div class="filter custom-range hidden" id="custom-range">
+                            <label for="filter-from">From</label>
+                            <input type="date" id="filter-from">
+                            <label for="filter-to">To</label>
+                            <input type="date" id="filter-to">
+                        </div>
+                        <div class="filter grow">
+                            <label for="filter-name">Search name</label>
+                            <input type="text" id="filter-name" placeholder="Type to search...">
+                        </div>
+                        <div class="filter">
+                            <label>&nbsp;</label>
+                            <button id="download-csv" class="btn">Download CSV</button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="table-wrap">
-                <table id="customers-table">
-                    <thead>
-                        <tr>
-                            <th data-sort="name">Name</th>
-                            <th>Address</th>
-                            <th data-sort="place">Place</th>
-                            <th>Model</th>
-                            <th>Service Description</th>
-                            <th data-sort="serviceDueDate">Next Due</th>
-                            <th data-sort="lastServiceDate">Last Service</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="customers-tbody">
-                        <!-- Rows injected by JS -->
-                    </tbody>
-                </table>
-            </div>
+                <div class="table-wrap">
+                    <table id="customers-table">
+                        <thead>
+                            <tr>
+                                <th data-sort="name">Name</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                                <th data-sort="place">Place</th>
+                                <th>Machine Code</th>
+                                <th>Model</th>
+                                <th data-sort="installationDate">Installation Date</th>
+                                <th>Visit Type</th>
+                                <th>Amount</th>
+                                <th>Parts Replaced</th>
+                                <th>TDS (I/O)</th>
+                                <th>Service Desc</th>
+                                <th data-sort="lastServiceDate">Last Service</th>
+                                <th data-sort="serviceDueDate">Next Due</th>
+                                <th>Warranty</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customers-tbody">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
 
-            <div class="list-footer">
-                <span id="result-count">0 customers</span>
+                <div class="list-footer">
+                    <span id="result-count">0 customers</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Customer History Page -->
+        <section id="page-history" class="page">
+            <div class="panel panel-list">
+                <div class="list-header">
+                    <h2>Customer History</h2>
+                    <div class="filters">
+                    </div>
+                </div>
+
+                <div class="history-list" id="history-list">
+                    <!-- History items injected by JS -->
+                </div>
             </div>
         </section>
     </main>
@@ -147,22 +285,65 @@
     <template id="row-template">
         <tr>
             <td class="col-name"></td>
+            <td class="col-phoneNumber"></td>
             <td class="col-address"></td>
             <td class="col-place"></td>
+            <td class="col-machineCode"></td>
             <td class="col-model"></td>
+            <td class="col-installationDate"></td>
+            <td class="col-visitType"></td>
+            <td class="col-amount"></td>
+            <td class="col-parts"></td>
+            <td class="col-tds"></td>
             <td class="col-desc"></td>
-            <td class="col-due"></td>
             <td class="col-last"></td>
+            <td class="col-due"></td>
+            <td class="col-warranty"></td>
             <td class="col-actions">
                 <button class="btn xs" data-action="edit">Edit</button>
                 <button class="btn xs danger" data-action="delete">Delete</button>
             </td>
         </tr>
     </template>
-    
-    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
+    <template id="history-item-template">
+        <div class="history-item">
+            <div class="history-header">
+                <div class="history-customer">
+                    <h3 class="history-name"></h3>
+                    <p class="history-contact"></p>
+                </div>
+                <div class="history-location">
+                    <span class="history-place"></span>
+                </div>
+            </div>
+            <div class="history-details">
+                <div class="history-detail-row">
+                    <span class="detail-label">Machine Code:</span>
+                    <span class="detail-value history-machine"></span>
+                </div>
+                <div class="history-detail-row">
+                    <span class="detail-label">Model:</span>
+                    <span class="detail-value history-model"></span>
+                </div>
+                <div class="history-detail-row">
+                    <span class="detail-label">Last Service:</span>
+                    <span class="detail-value history-last-service"></span>
+                </div>
+                <div class="history-detail-row">
+                    <span class="detail-label">Next Due:</span>
+                    <span class="detail-value history-next-due"></span>
+                </div>
+                <div class="history-detail-row">
+                    <span class="detail-label">Visit Type:</span>
+                    <span class="detail-value history-visit-type"></span>
+                </div>
+                <div class="history-detail-row">
+                    <span class="detail-label">Amount:</span>
+                    <span class="detail-value history-amount"></span>
+                </div>
+            </div>
+        </div>
+    </template>
 </body>
 </html>
-
-

@@ -8,12 +8,21 @@ const form = document.getElementById('customer-form');
 const formTitle = document.getElementById('form-title');
 const inputId = document.getElementById('customer-id');
 const inputName = document.getElementById('name');
+const inputPhoneNumber = document.getElementById('phoneNumber');
 const inputAddress = document.getElementById('address');
 const inputPlace = document.getElementById('place');
+const inputMachineCode = document.getElementById('machineCode');
 const inputModel = document.getElementById('modelInstalled');
+const inputInstallationDate = document.getElementById('installationDate');
 const inputDesc = document.getElementById('serviceDescription');
+const inputVisitType = document.getElementById('visitType');
+const inputAmountCharged = document.getElementById('amountCharged');
+const inputPartsReplaced = document.getElementById('partsReplaced');
+const inputTdsInput = document.getElementById('tdsInput');
+const inputTdsOutput = document.getElementById('tdsOutput');
 const inputDue = document.getElementById('serviceDueDate');
 const inputLast = document.getElementById('lastServiceDate');
+const inputWarranty = document.getElementById('warrantyPeriod');
 const saveBtn = document.getElementById('save-btn');
 const resetBtn = document.getElementById('reset-btn');
 const cancelEditBtn = document.getElementById('cancel-edit-btn');
@@ -30,7 +39,6 @@ const tbody = document.getElementById('customers-tbody');
 const rowTemplate = document.getElementById('row-template');
 const resultCount = document.getElementById('result-count');
 const downloadCsvBtn = document.getElementById('download-csv');
-const downloadPdfBtn = document.getElementById('download-pdf');
 
 const modal = document.getElementById('modal');
 const confirmDeleteBtn = document.getElementById('confirm-delete');
@@ -74,6 +82,8 @@ function formatDate(value){
 }
 function today(){ const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function addDays(base, days){ const d = new Date(base); d.setDate(d.getDate()+days); return d; }
+function addMonths(base, months){ const d = new Date(base); d.setMonth(d.getMonth() + months); return d; }
+function addYears(base, years){ const d = new Date(base); d.setFullYear(d.getFullYear() + years); return d; }
 function compareAsc(a,b){ return a<b?-1:a>b?1:0; }
 
 function isOverdue(dueStr){
@@ -93,9 +103,38 @@ function dueBadge(dueStr){
 }
 
 // Rendering
+function hasActiveFilters(){
+    const place = filterPlace.value.trim();
+    const nameQuery = filterName.value.trim().toLowerCase();
+    const dueMode = filterDue.value;
+    const from = filterFrom.value;
+    const to = filterTo.value;
+    
+    // Check if any filter is active
+    if (place !== '') return true;
+    if (nameQuery !== '') return true;
+    if (dueMode !== 'all') {
+        // For custom range, check if dates are actually set
+        if (dueMode === 'custom') {
+            if (from !== '' || to !== '') return true;
+        } else {
+            return true;
+        }
+    }
+    
+    return false;
+}
+
 function render(){
     // Populate place filter from data
     populatePlaces();
+
+    // Only show customers if filters are active
+    if (!hasActiveFilters()){
+        tbody.innerHTML = '<tr><td colspan="16" style="text-align:center;padding:40px;color:var(--muted)">Please apply filters to view customers</td></tr>';
+        resultCount.textContent = '0 customers - Apply filters to view';
+        return;
+    }
 
     const filtered = applyFilters(customers);
     const sorted = applySorting(filtered);
@@ -157,19 +196,51 @@ function applySorting(list){
     return copy;
 }
 
+function formatVisitType(type){
+    const types = {
+        'I': 'Installation',
+        'C': 'Complaint',
+        'MS': 'Mandatory Service',
+        'CS': 'Contract Service'
+    };
+    return type ? (types[type] || type) : '';
+}
+
+function formatCurrency(amount){
+    if (amount === null || amount === undefined || amount === '') return '';
+    return `₹${parseFloat(amount).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+}
+
+function formatTds(input, output){
+    if ((input === null || input === undefined || input === '') && 
+        (output === null || output === undefined || output === '')) return '';
+    const inVal = input !== null && input !== undefined && input !== '' ? parseFloat(input).toFixed(2) : '-';
+    const outVal = output !== null && output !== undefined && output !== '' ? parseFloat(output).toFixed(2) : '-';
+    return `${inVal} / ${outVal}`;
+}
+
 function renderTable(list){
     tbody.innerHTML = '';
     const frag = document.createDocumentFragment();
     list.forEach(c => {
         const tpl = rowTemplate.content.cloneNode(true);
         tpl.querySelector('.col-name').textContent = c.name || '';
+        tpl.querySelector('.col-phoneNumber').textContent = c.phoneNumber || '';
         tpl.querySelector('.col-address').textContent = c.address || '';
         tpl.querySelector('.col-place').textContent = c.place || '';
+        tpl.querySelector('.col-machineCode').textContent = c.machineCode || '';
         tpl.querySelector('.col-model').textContent = c.modelInstalled || '';
+        tpl.querySelector('.col-installationDate').textContent = c.installationDate || '';
+        tpl.querySelector('.col-visitType').textContent = formatVisitType(c.visitType) || '';
+        tpl.querySelector('.col-amount').textContent = formatCurrency(c.amountCharged) || '';
+        tpl.querySelector('.col-parts').textContent = c.partsReplaced || '';
+        tpl.querySelector('.col-tds').textContent = formatTds(c.tdsInput, c.tdsOutput) || '';
         tpl.querySelector('.col-desc').textContent = c.serviceDescription || '';
+        tpl.querySelector('.col-last').textContent = c.lastServiceDate || '';
         const dueCell = tpl.querySelector('.col-due');
         dueCell.innerHTML = `${escapeHtml(c.serviceDueDate || '')} ${dueBadge(c.serviceDueDate)}`.trim();
-        tpl.querySelector('.col-last').textContent = c.lastServiceDate || '';
+        const warrantyCell = tpl.querySelector('.col-warranty');
+        warrantyCell.textContent = calculateWarrantyPeriod(c.lastServiceDate) || '';
 
         const row = tpl.querySelector('tr');
         row.dataset.id = c.id;
@@ -190,6 +261,11 @@ function handleSubmit(e){
     const error = validate(payload);
     if (error){ alert(error); return; }
 
+    // Auto-calculate due date if not set
+    if (!payload.serviceDueDate && payload.lastServiceDate) {
+        payload.serviceDueDate = calculateDueDate(payload.lastServiceDate);
+    }
+
     if (currentEditId){
         const idx = customers.findIndex(c => c.id === currentEditId);
         if (idx !== -1){ customers[idx] = { ...customers[idx], ...payload, id: currentEditId }; }
@@ -200,30 +276,56 @@ function handleSubmit(e){
     saveCustomers(customers);
     clearForm();
     render();
+    if (document.getElementById('page-history').classList.contains('active')){
+        renderHistory();
+    }
 }
 
 function collectForm(){
     return {
         name: inputName.value.trim(),
+        phoneNumber: inputPhoneNumber.value.trim(),
         address: inputAddress.value.trim(),
         place: inputPlace.value.trim(),
+        machineCode: inputMachineCode.value.trim(),
         modelInstalled: inputModel.value.trim(),
+        installationDate: inputInstallationDate.value ? formatDate(inputInstallationDate.value) : '',
         serviceDescription: inputDesc.value.trim(),
-        serviceDueDate: inputDue.value ? formatDate(inputDue.value) : '',
-        lastServiceDate: inputLast.value ? formatDate(inputLast.value) : ''
+        visitType: inputVisitType.value,
+        amountCharged: inputAmountCharged.value ? parseFloat(inputAmountCharged.value) : null,
+        partsReplaced: inputPartsReplaced.value.trim(),
+        tdsInput: inputTdsInput.value ? parseFloat(inputTdsInput.value) : null,
+        tdsOutput: inputTdsOutput.value ? parseFloat(inputTdsOutput.value) : null,
+        lastServiceDate: inputLast.value ? formatDate(inputLast.value) : '',
+        serviceDueDate: inputDue.value ? formatDate(inputDue.value) : ''
     };
 }
 
 function validate(data){
     if (!data.name) return 'Customer name is required';
     if (!data.place) return 'Place is required';
-    if (!data.serviceDueDate) return 'Next service due date is required';
-    if (data.lastServiceDate && data.serviceDueDate){
-        const last = parseDate(data.lastServiceDate);
-        const due = parseDate(data.serviceDueDate);
-        if (last && due && last > due) return 'Last service date cannot be after next due date';
-    }
+    if (!data.lastServiceDate) return 'Last service date is required';
     return '';
+}
+
+function calculateDueDate(lastServiceDateStr){
+    if (!lastServiceDateStr) return '';
+    const lastDate = parseDate(lastServiceDateStr);
+    if (!lastDate) return '';
+    const dueDate = addMonths(lastDate, 4);
+    return formatDate(dueDate);
+}
+
+function calculateWarrantyPeriod(installationDateStr){
+    if (!installationDateStr) return '';
+    const lastDate = parseDate(installationDateStr);
+    if (!lastDate) return '';
+    const warrantyEnd = addYears(lastDate, 1);
+    const todayDate = today();
+    if (warrantyEnd < todayDate) {
+        return `Expired (${formatDate(warrantyEnd)})`;
+    }
+    return `Until ${formatDate(warrantyEnd)}`;
 }
 
 function startEdit(id){
@@ -236,12 +338,21 @@ function startEdit(id){
 
     inputId.value = id;
     inputName.value = c.name || '';
+    inputPhoneNumber.value = c.phoneNumber || '';
     inputAddress.value = c.address || '';
     inputPlace.value = c.place || '';
+    inputMachineCode.value = c.machineCode || '';
     inputModel.value = c.modelInstalled || '';
+    inputInstallationDate.value = c.installationDate || '';
     inputDesc.value = c.serviceDescription || '';
-    inputDue.value = c.serviceDueDate || '';
+    inputVisitType.value = c.visitType || '';
+    inputAmountCharged.value = c.amountCharged || '';
+    inputPartsReplaced.value = c.partsReplaced || '';
+    inputTdsInput.value = c.tdsInput || '';
+    inputTdsOutput.value = c.tdsOutput || '';
     inputLast.value = c.lastServiceDate || '';
+    inputDue.value = c.serviceDueDate || '';
+    updateCalculatedFields();
     inputName.focus();
 }
 
@@ -253,7 +364,34 @@ function endEdit(){
     inputId.value = '';
 }
 
-function clearForm(){ form.reset(); }
+function clearForm(){ 
+    form.reset(); 
+    inputDue.value = '';
+    inputWarranty.value = '';
+}
+
+function updateCalculatedFields() {
+    const lastServiceDate = inputLast.value;
+    const installationDate = inputInstallationDate.value;
+
+    // Calculate due date and warranty period
+    const serviceDueDate = calculateDueDate(lastServiceDate);
+    const warrantyPeriod = calculateWarrantyPeriod(installationDate);
+
+    // Update Service Due Date field
+    if (serviceDueDate) {
+        inputDue.value = serviceDueDate;
+    } else {
+        inputDue.value = "Invalid or missing date";
+    }
+
+    // Update Warranty Period field
+    if (warrantyPeriod) {
+        inputWarranty.value = warrantyPeriod;
+    } else {
+        inputWarranty.value = "Cannot calculate warranty";
+    }
+}
 
 // Delete flow
 let pendingDeleteId = null;
@@ -265,6 +403,9 @@ function confirmDelete(){
     saveCustomers(customers);
     closeDelete();
     render();
+    if (document.getElementById('page-history').classList.contains('active')){
+        renderHistory();
+    }
 }
 
 // Filters / Sorting events
@@ -289,9 +430,79 @@ function escapeHtml(s){
     return String(s).replace(/[&<>"]|'/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[ch]));
 }
 
+// Navigation
+function showPage(pageId){
+    document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    
+    const targetPage = document.getElementById(`page-${pageId}`);
+    const targetBtn = document.querySelector(`[data-page="${pageId}"]`);
+    
+    if (targetPage) targetPage.classList.add('active');
+    if (targetBtn) targetBtn.classList.add('active');
+    
+    if (pageId === 'view' || pageId === 'history'){
+        render();
+        if (pageId === 'history') renderHistory();
+    }
+}
+
+// History rendering
+let historyList, historySearch, historyItemTemplate;
+
+function renderHistory(){
+    if (!historyList) historyList = document.getElementById('history-list');
+    
+    if (!historyItemTemplate) historyItemTemplate = document.getElementById('history-item-template');
+    
+    if (!historyList) return;
+    
+    const searchQuery = historySearch ? historySearch.value.trim().toLowerCase() : '';
+    let filtered = customers;
+    
+    
+    
+    historyList.innerHTML = '';
+    
+    if (filtered.length === 0){
+        historyList.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)">No customers found</div>';
+        return;
+    }
+    
+    const frag = document.createDocumentFragment();
+    filtered.forEach(c => {
+        const tpl = historyItemTemplate.content.cloneNode(true);
+        tpl.querySelector('.history-name').textContent = c.name || 'N/A';
+        tpl.querySelector('.history-contact').textContent = c.phoneNumber ? `Phone: ${c.phoneNumber}` : 'No phone';
+        tpl.querySelector('.history-place').textContent = c.place || 'N/A';
+        tpl.querySelector('.history-machine').textContent = c.machineCode || 'N/A';
+        tpl.querySelector('.history-model').textContent = c.modelInstalled || 'N/A';
+        tpl.querySelector('.history-last-service').textContent = c.lastServiceDate || 'N/A';
+        tpl.querySelector('.history-next-due').textContent = c.serviceDueDate || 'N/A';
+        tpl.querySelector('.history-visit-type').textContent = formatVisitType(c.visitType) || 'N/A';
+        tpl.querySelector('.history-amount').textContent = formatCurrency(c.amountCharged) || 'N/A';
+        
+        frag.appendChild(tpl);
+    });
+    
+    historyList.appendChild(frag);
+}
+
 // Boot
 document.addEventListener('DOMContentLoaded', () => {
     customers = loadCustomers();
+    
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const page = btn.getAttribute('data-page');
+            showPage(page);
+        });
+    });
+    
+    // Initialize to home page
+    showPage('home');
+    
     form.addEventListener('submit', handleSubmit);
     resetBtn.addEventListener('click', () => { clearForm(); endEdit(); });
     cancelEditBtn.addEventListener('click', () => { clearForm(); endEdit(); });
@@ -301,7 +512,9 @@ document.addEventListener('DOMContentLoaded', () => {
     filterFrom.addEventListener('change', render);
     filterTo.addEventListener('change', render);
     filterName.addEventListener('input', render);
-    table.querySelector('thead').addEventListener('click', onHeaderClick);
+    if (table && table.querySelector('thead')){
+        table.querySelector('thead').addEventListener('click', onHeaderClick);
+    }
 
     confirmDeleteBtn.addEventListener('click', confirmDelete);
     cancelDeleteBtn.addEventListener('click', closeDelete);
@@ -315,12 +528,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    if (downloadPdfBtn){
-        downloadPdfBtn.addEventListener('click', async () => {
-            const filtered = applySorting(applyFilters(customers));
-            await exportPdf(filtered);
-        });
+    if (historySearch){
+        historySearch.addEventListener('input', renderHistory);
     }
+
+    inputLast.addEventListener('change', updateCalculatedFields);
+    inputLast.addEventListener('input', updateCalculatedFields);
 
     render();
 });
@@ -328,18 +541,27 @@ document.addEventListener('DOMContentLoaded', () => {
 // CSV export
 function toCsv(rows){
     const headers = [
-        'Name','Address','Place','Model Installed','Service Description','Next Service Due','Last Service Date','Overdue'
+        'Name','Phone Number','Address','Place','Machine Code','Model Installed','Installation Date','Visit Type','Amount Charged','Parts Replaced','TDS Input (PPM)','TDS Output (PPM)','Service Description','Last Service Date','Next Service Due','Warranty Period','Overdue'
     ];
     const lines = [headers.join(',')];
     rows.forEach(r => {
         const record = [
             r.name || '',
+            r.phoneNumber || '',
             r.address || '',
             r.place || '',
+            r.machineCode || '',
             r.modelInstalled || '',
+            r.installationDate || '',
+            formatVisitType(r.visitType) || '',
+            r.amountCharged !== null && r.amountCharged !== undefined ? r.amountCharged : '',
+            r.partsReplaced || '',
+            r.tdsInput !== null && r.tdsInput !== undefined ? r.tdsInput : '',
+            r.tdsOutput !== null && r.tdsOutput !== undefined ? r.tdsOutput : '',
             r.serviceDescription || '',
-            r.serviceDueDate || '',
             r.lastServiceDate || '',
+            r.serviceDueDate || '',
+            calculateWarrantyPeriod(r.installationDate) || '',
             isOverdue(r.serviceDueDate) ? 'Yes' : 'No'
         ].map(csvEscape);
         lines.push(record.join(','));
@@ -367,63 +589,3 @@ function triggerDownload(textContent, filename){
     a.remove();
     URL.revokeObjectURL(url);
 }
-
-async function exportPdf(rows){
-    const { jsPDF } = window.jspdf || {};
-    if (!jsPDF || !('autoTable' in (window.jspdf || {}))){
-        alert('PDF library failed to load. Please check your internet connection.');
-        return;
-    }
-    const doc = new jsPDF('l', 'pt', 'a4');
-    const title = 'RO Customers';
-    const subtitle = `Generated: ${new Date().toLocaleString()}`;
-    doc.setFontSize(16);
-    doc.text(title, 40, 32);
-    doc.setFontSize(10);
-    doc.setTextColor(120);
-    doc.text(subtitle, 40, 48);
-
-    const head = [[
-        'Name','Address','Place','Model Installed','Service Description','Next Service Due','Last Service Date','Overdue'
-    ]];
-    const body = rows.map(r => [
-        r.name || '',
-        r.address || '',
-        r.place || '',
-        r.modelInstalled || '',
-        r.serviceDescription || '',
-        r.serviceDueDate || '',
-        r.lastServiceDate || '',
-        isOverdue(r.serviceDueDate) ? 'Yes' : 'No'
-    ]);
-
-    doc.autoTable({
-        head,
-        body,
-        startY: 64,
-        styles: { fontSize: 9, cellPadding: 4, overflow: 'linebreak' },
-        headStyles: { fillColor: [59,130,246], textColor: 255 },
-        columnStyles: {
-            0: { cellWidth: 120 },
-            1: { cellWidth: 180 },
-            2: { cellWidth: 80 },
-            3: { cellWidth: 110 },
-            4: { cellWidth: 180 },
-            5: { cellWidth: 100 },
-            6: { cellWidth: 100 },
-            7: { cellWidth: 70 }
-        },
-        didDrawPage: (data) => {
-            const pageSize = doc.internal.pageSize;
-            const pageWidth = pageSize.getWidth();
-            const pageHeight = pageSize.getHeight();
-            doc.setFontSize(8);
-            doc.setTextColor(140);
-            doc.text(`Page ${doc.internal.getNumberOfPages()}`, pageWidth - 80, pageHeight - 16);
-        }
-    });
-
-    doc.save(`customers_${formatDate(new Date())}.pdf`);
-}
-
-
